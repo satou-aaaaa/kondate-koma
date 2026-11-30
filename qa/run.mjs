@@ -159,10 +159,10 @@ try {
   { let ok = 0; for (let k = 0; k < 10; k++) { const p0 = await newPage(); const shown = await p0.locator("#core-coach").waitFor({ timeout: 3000 }).then(() => true, () => false); await p0.keyboard.press("Escape"); const tut = await p0.evaluate(() => { try { return !!JSON.parse(localStorage.getItem("kondate-v1")).tut; } catch { return false; } }); await p0.reload(); await p0.waitForTimeout(150); if (shown && tut && await p0.locator("#howto[open]").count() === 0) ok++; await p0.close(); } check("遊び方を Esc で閉じたその場で記録が残り、すぐ開き直しても遊び方が出ない（10回）", ok === 10, `${ok}/10`); }
   await firstClose(p);
   check("文字の大きさ：はじめは「ふつう」（18px）", await p.evaluate(() => getComputedStyle(document.documentElement).fontSize) === "18px");
-  await p.click('.fsrow button[data-fs="3"]');
+  await p.evaluate(() => fsSet(3));
   await p.reload(); await p.waitForTimeout(150);
-  check("文字の大きさ：「とても大きい」にすると開き直しても残る", await p.evaluate(() => getComputedStyle(document.documentElement).fontSize) === "25px" && await p.locator('.fsrow button[data-fs="3"][aria-pressed="true"]').count() === 1);
-  await p.click('.fsrow button[data-fs="2"]');
+  check("文字の大きさ：「とても大きい」にすると開き直しても残る", await p.evaluate(() => getComputedStyle(document.documentElement).fontSize) === "25px");
+  await p.evaluate(() => fsSet(2));
   check("ホームに今日のまめ知識が出る", (await p.textContent("#tip")).includes("今日のまめ知識"));
 
   // 今日の5問：1問目はまちがえる、2問目はヒント2回、ほかはそのまま

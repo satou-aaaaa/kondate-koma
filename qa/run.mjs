@@ -79,7 +79,7 @@ const RANGE = [[5, 7], [5, 6], [3, 5], [2, 2], [2, 2]]; // 2200±200kcal（基�
     const d = new Date(d0 + i * 864e5).toISOString().slice(0, 10), dl = G.dailyTags(d), hl = G.hardTags(d);
     const dk = dl.map((t) => t.split("|")[0]), hk = hl.map((t) => t.split("|")[0]);
     if (dl.length !== 5 || new Set(dk.map((k) => G.BY[k].X)).size !== 5 || dk.map((k) => G.BY[k].lv).join() !== "0,0,1,1,2") bad.push(d + " 今日");
-    if (hl.length !== 3 || new Set(hk).size !== 3 || hk.some((k) => G.BY[k].lv !== 2) || hk.includes(dk[4]) || (d > "2026-12-24" && prevHk.filter((k) => hk.includes(k)).length > 1)) bad.push(d + " 上級（前の日と重なるのは1つまで。5区分から3つなら1つが下限）");
+    if (hl.length !== 3 || new Set(hk).size !== 3 || hk.some((k) => G.BY[k].lv < 1 || (d < "2026-12-24" && G.BY[k].lv !== 2)) || hk.includes(dk[4]) || (d > "2026-12-24" && prevHk.filter((k) => hk.includes(k)).length > 0) || (d >= "2026-12-24" && hk.filter((k) => G.BY[k].lv === 1).length > 1)) bad.push(d + " 上級（前の日と種類が重ならない。ふつうから足すのは1つまで）");
     prevHk = hk;
     if (JSON.stringify(dl) !== JSON.stringify(G.dailyTags(d))) bad.push(d + " 同じにならない");
     if (dk.join() === prev) sameAsPrev++; prev = dk.join();

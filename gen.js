@@ -156,15 +156,17 @@
   // part:hardPick:end
   // 2026-12-24 から上級の区分は前の日となるべく重ならないよう回して選ぶ（上級が前の日と同じ種類 67%。5区分から3つなら重なりは1つまで＝33%が下限）。今日のむずかしい1問は上級の3区分のほかから選ぶ。過去の日の問題は変えない
   const HARD_ROT_FROM = "2026-12-24";
+  // 上級の3種類。むずかしい5種類だけでは前の日と1つ重なる（33%）ので、足りない1種類をふつうから足して6種類にし、前の日と重ならない（0%）ようにする（2026-12-22）
+  const hardKinds = (date) => hardPick(date, [0, 1, 2, 3, 4].map((x) => "h" + x), [0, 1, 2, 3, 4].map((x) => "n" + x), 3);
   // 今日の5問（やさしい2・ふつう2・むずかしい1）。足りない区分はなるべく重ねない
   function dailyTags(date) {
     const R = rng(seedOf("day:" + date)), xs = shuffle(R, [0, 1, 2, 3, 4]), lvs = [0, 0, 1, 1, 2];
-    if (date >= HARD_ROT_FROM) { const hw = hardPick(date, [0, 1, 2, 3, 4], [], 3), dx = pickN(R, [0, 1, 2, 3, 4].filter((x) => !hw.includes(x)), 1)[0]; xs.splice(xs.indexOf(dx), 1); xs.splice(4, 0, dx); }
+    if (date >= HARD_ROT_FROM) { const hw = hardKinds(date).map((k) => +k.slice(1)), dx = pickN(R, [0, 1, 2, 3, 4].filter((x) => !hw.includes(x)), 1)[0]; xs.splice(xs.indexOf(dx), 1); xs.splice(4, 0, dx); }
     return lvs.map((lv, i) => `${"enh"[lv]}${xs[i]}|${date}:d${i}`);
   }
   // 上級の3問（むずかしいだけ・今日の5問のむずかしいとは別の区分）
   function hardTags(date) {
-    if (date >= HARD_ROT_FROM) return hardPick(date, [0, 1, 2, 3, 4], [], 3).map((x, i) => `h${x}|${date}:h${i}`);
+    if (date >= HARD_ROT_FROM) return hardKinds(date).map((k, i) => `${k}|${date}:h${i}`);
     const dx = +dailyTags(date)[4].split("|")[0].slice(1), R = rng(seedOf("hard:" + date)), xs = pickN(R, [0, 1, 2, 3, 4].filter((x) => x !== dx), 3);
     return xs.map((x, i) => `h${x}|${date}:h${i}`);
   }

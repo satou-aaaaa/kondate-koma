@@ -151,13 +151,20 @@
   function totalsWith(P, add) { const t = P.tot.slice(); const d = DBY[add]; if (d && d.g >= 0) t[d.g] += d.v; return t; }
   const balanced = (t) => t.every((v, g) => inRange(g, v));
 
+  // part:hardPick:begin（shared-workflows の template/parts/data/hardPick.js の写し。ここでは直さない。node scripts/sync-template.mjs で写す）
+  function hardPick(date, pool, extra, n) { const ord = (a) => a.slice().sort((x, y) => seedOf("hard-order:" + x) - seedOf("hard-order:" + y)), p = ord(pool), e = ord(extra || []); while (p.length < 2 * n && e.length) p.push(e.shift()); const s = (Math.floor(Date.parse(date) / 864e5) * n) % p.length; return Array.from({ length: Math.min(n, p.length) }, (_, i) => p[(s + i) % p.length]); }
+  // part:hardPick:end
+  // 2026-12-24 から上級の区分は前の日となるべく重ならないよう回して選ぶ（上級が前の日と同じ種類 67%。5区分から3つなら重なりは1つまで＝33%が下限）。今日のむずかしい1問は上級の3区分のほかから選ぶ。過去の日の問題は変えない
+  const HARD_ROT_FROM = "2026-12-24";
   // 今日の5問（やさしい2・ふつう2・むずかしい1）。足りない区分はなるべく重ねない
   function dailyTags(date) {
     const R = rng(seedOf("day:" + date)), xs = shuffle(R, [0, 1, 2, 3, 4]), lvs = [0, 0, 1, 1, 2];
+    if (date >= HARD_ROT_FROM) { const hw = hardPick(date, [0, 1, 2, 3, 4], [], 3), dx = pickN(R, [0, 1, 2, 3, 4].filter((x) => !hw.includes(x)), 1)[0]; xs.splice(xs.indexOf(dx), 1); xs.splice(4, 0, dx); }
     return lvs.map((lv, i) => `${"enh"[lv]}${xs[i]}|${date}:d${i}`);
   }
   // 上級の3問（むずかしいだけ・今日の5問のむずかしいとは別の区分）
   function hardTags(date) {
+    if (date >= HARD_ROT_FROM) return hardPick(date, [0, 1, 2, 3, 4], [], 3).map((x, i) => `h${x}|${date}:h${i}`);
     const dx = +dailyTags(date)[4].split("|")[0].slice(1), R = rng(seedOf("hard:" + date)), xs = pickN(R, [0, 1, 2, 3, 4].filter((x) => x !== dx), 3);
     return xs.map((x, i) => `h${x}|${date}:h${i}`);
   }
